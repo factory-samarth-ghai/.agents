@@ -5,6 +5,7 @@ One folder per skill: `skills/<name>/SKILL.md`, with `name` and `description` fr
 | Skill | Use it to | Writes? |
 | --- | --- | --- |
 | `ticket-plan` | turn a ticket into a written plan, then stop | plan file only |
+| `implement-plan` | implement an approved plan test-first, then stop before commit | working tree only |
 | `diff-audit` | check a branch's diff for scope, size and test quality before a PR | no |
 | `pr-status` | see where a PR stands and what blocks merge | no |
 | `review-threads` | triage review comments, then fix, reply and resolve on approval | only after OK |
