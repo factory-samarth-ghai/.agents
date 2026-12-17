@@ -1,42 +1,37 @@
 ---
 name: implement-plan
-description: Implement an approved plan written by ticket-plan, test first, then stop before committing. Use when the user says "go" on a plan, or asks to implement, build or code up a plan file. Never commits, pushes or opens a PR.
+description: "Use when the user approves a plan (\"go\") or asks to implement a plan file: build it exactly as written, red test first, test the result at every layer, get a reviewer subagent's critique, then stop before committing."
 ---
 
-# Implement plan
+# Implement Plan
 
-Input: an approved plan file (usually `plans/<ticket-id>.md`). Goal: the plan's change on the working tree, each step proven by a test that failed first. Stop before commit.
+Build an approved `ticket-plan` plan exactly as written. The plan is ground truth: its Changes are the only edits, and its Testing table is the definition of done.
 
-## 0. Setup
+## Act
 
-1. Read the plan in full, including the user's edits and answers to its open questions. If an open question is still unanswered, ask before starting.
-2. If `~/.agents/skills/local/repos/<repo-folder-name>.md` exists, read it for scoped test, lint and type-check commands, branch rules and harnesses.
-3. Confirm where to work: the branch or worktree the user named, or propose one and ask. Never switch branches over uncommitted work.
-4. Check the base hasn't moved under the plan: the files and lines in "Where" still say what the plan says.
+Usage: `/implement-plan <plan path>`.
 
-## 1. Work the steps in order
+Read `references/workflow.md` in full, then follow its steps in order.
 
-For each change in the plan's "Fix" section:
+## Rules
 
-1. **Red.** Write the test from "Reproduce" (or the step's own test) at the layer the plan names. Run it and confirm it fails for the reported reason, not for a typo or missing import. Keep the output.
-2. **Green.** Make the smallest change that passes it, reusing the paths and helpers the plan names. Touch nothing the plan doesn't need.
-3. **Scoped checks.** Run only the checks for the files this step touched (tests, lint, format, type-check), using the repo notes' commands. Fix failures before the next step.
+1. **Never start without an approved plan**: its status says Approved, or the user said "go" on it in this conversation.
+2. **Never edit a file the plan doesn't list**, or make a change its Changes section doesn't describe.
+3. **Red before green.** Every bug-fix test runs and fails for the plan's stated reason before the fix exists. A failure for another reason (import, typo, setup) does not count.
+4. **Always test the result** at every layer the Testing table lists: unit, e2e, and manual, meaning you start the real thing and try it yourself. A row you could not run is reported as not run, with the reason; never as passing.
+5. **Never hand off without the reviewer subagent** (step 5), and never drop a finding: each one is Fixed, Rejected with evidence, or Raised to the user.
+6. **Stop and ask when the plan proves wrong** (step 3). Never improvise a different fix.
+7. **Run only scoped checks** for the files you touched, with the repo notes' commands. Ask before any whole-package or whole-repo run.
+8. **Never commit, push or open a PR.** End at the report.
 
-Changes with no behavior to test (renames, docs, config) skip red; say so in the summary.
+## Failure map
 
-## 2. Stop and ask when the plan proves wrong
-
-Stop, explain with evidence, and propose a revised step when:
-
-- the test passes before the change, or fails for a different reason (the plan's cause is wrong);
-- the fix needs files, layers or contract changes the plan didn't list;
-- the diff is clearly growing past what the plan sized;
-- an open question turns out to matter.
-
-Don't improvise around it. Update the plan file only after the user agrees.
-
-## 3. Finish (no commit)
-
-1. Run the plan's "Validate" commands, scoped as written. Do the manual check if it names one.
-2. Report: each step with its red then green evidence (command and key output lines), checks run and results, anything skipped and why, and deviations from the plan.
-3. Do not commit, push or open a PR. Suggest the diff-audit skill next, then ask whether to commit.
+| Symptom | Action |
+|---|---|
+| New test passes before the fix | The plan's cause is wrong: stop, show the output, send it back to `ticket-plan` |
+| Test fails, but not for the plan's reason | Test setup problem: fix the test. Different bug: stop and report |
+| Fix needs an unlisted file, a contract change, or a much bigger diff | Stop; propose the plan edit; wait |
+| A check fails in code you didn't touch | Run it on the base branch; if it fails there too, report it as pre-existing and leave it |
+| Runner, binary or dependencies missing | Run the setup command from the notes, then retry; report blocked only if setup fails, quoting its error |
+| Reviewer finding contradicts the plan | Raise it to the user; never edit the plan yourself |
+| Manual check impossible here (no display, account or device) | Say exactly what is missing and who or what can run it |

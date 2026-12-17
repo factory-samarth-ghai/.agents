@@ -9,7 +9,12 @@ Question to answer: is this the smallest correct change for its goal, and do its
 
 ## Setup
 
-1. If `~/.agents/skills/local/repos/<repo-folder-name>.md` exists, read it (default branch, contract/schema rules, test conventions, review skills).
+1. First, before any other command, run the repo-notes check:
+   ```bash
+   N=~/.agents/skills/local/repos/$(basename -s .git "$(git remote get-url origin 2>/dev/null)" 2>/dev/null).md
+   [ -f "$N" ] && echo "READ $N" || echo "no repo notes"
+   ```
+   If it prints `READ`, read that file in full now; use its **Conventions**, **Testing** and **PR** sections (default branch, contract rules, test rules, review skills) in the checks below.
 2. Base: `git merge-base HEAD origin/<default-branch>` (fetch first if stale). Diff = base..HEAD plus uncommitted changes.
 3. `git diff --stat <base>`; split lines into code vs tests vs generated.
 4. State the goal in one line from the ticket, plan file or PR description. If none exists, ask.

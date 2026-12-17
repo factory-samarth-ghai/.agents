@@ -1,43 +1,37 @@
 ---
 name: review-threads
-description: Triage and address review comments on the user's own pull request. Use when the user asks to handle, answer, address or resolve PR review comments or bot findings. Proposes a plan first; changes code, replies or resolves threads only after the user approves.
+description: "Use when the user asks to handle, address or answer review comments on their own PR: read every unresolved thread and bot finding, give one triage table, and stop; on the user's go, fix, test, push and reply on each thread."
 ---
 
-# Review threads
+# Review Threads
 
-Two phases. Phase 1 is read-only. Phase 2 runs only after the user says which items to do.
+Two phases, one gate. Phase 1 reads everything and produces one table. Phase 2 runs only on the user's go, and that go covers the push and the replies.
 
-If `~/.agents/skills/local/repos/<repo-folder-name>.md` exists, read it for that repository's review conventions and scoped test commands. If the repository has its own PR-fixing skill, follow its rules where they are stricter.
+## Act
 
-## Phase 1: triage (read-only)
+Usage: `/review-threads [PR number | URL]` (default: the current branch's PR).
 
-1. Collect unresolved review threads with the GraphQL query in the pr-status skill (add `id` to each thread node), plus review summaries and bot comments (`gh pr view <pr> --comments`).
-2. For each item, read the code it points at on the current HEAD; outdated threads may already be fixed.
-3. Decide per item:
-   - **Fix**: a real defect or a clear improvement in scope.
-   - **Deflect**: a preference, already handled, or not applicable; reply with the reason.
-   - **Escalate**: needs the user's judgment (design choice, scope change, disagreement).
-   A real defect is never deflected as "out of scope"; fix it or escalate it.
-4. Show one table and stop:
-
-| # | Author | file:line | Ask (one line) | Real defect? | Action | Effort S/M/L | Draft reply |
-
-Ask which rows to do, and whether any draft reply should change.
-
-## Phase 2: act (after approval)
-
-1. Make only the approved fixes, smallest diff each. Run the scoped checks for touched files.
-2. Show the diff and check results. Ask before committing and pushing.
-3. After the push, for each handled thread: reply first (say what changed and the commit, or why not), then resolve:
-
-```bash
-gh api graphql -f query='mutation($id:ID!){ resolveReviewThread(input:{threadId:$id}){ thread{ isResolved } } }' -f id=<thread-id>
-```
-
-4. Leave escalated threads open. Re-run the thread query and confirm only escalated ones remain unresolved.
+Read `references/workflow.md` in full, then follow its steps in order.
 
 ## Rules
 
-- No replies, resolves, commits or pushes before the user's OK.
-- Never resolve a thread without a reply. Don't resolve other people's open questions just to clear the list.
-- Don't edit the PR title or description unless asked.
+1. **Read every unresolved thread**, all pages, bots included, plus review bodies and conversation comments. Never triage from the first page or from notifications.
+2. **Phase 1 output is exactly one table** (template in step 3) and one line asking for the go. No other prose.
+3. **Never change code, push, reply or resolve before the go.**
+4. **The go is the push approval for this flow.** It overrides the general "ask before you push" rule, for the approved rows only. It never covers force-pushing, rebasing, other branches, edits outside the approved rows, or the PR title and description.
+5. **A real defect is never "None".** Fix it, or mark it `Your call` with the exact decision.
+6. **No hedging in the table.** If you cannot say what the change is, the row says `Investigate: <what you would read or run>`.
+7. **Reply before resolving, and keep replies to one or two sentences**: what changed and in which commit, or why nothing changed.
+8. **Never reply into a pending review** (step 5).
+
+## Failure map
+
+| Symptom | Action |
+|---|---|
+| REST reply returns 422 "one pending review" | A pending review exists: run the step-5 check; never route around it with GraphQL |
+| Thread is outdated | Read the current code; if it is already fixed, the row is `None: fixed in <sha>` |
+| Reviewer or bot proposed a specific patch | Treat it as one option; the row names the change you would actually make |
+| Scoped tests fail after the fix | Caused by the approved change: fix it. Otherwise stop and report before pushing |
+| CI fails after the push | Caused by your change: fix and push (the go covers it). Unrelated: report it, don't fix it |
+| New comments arrive during phase 2 | Finish the approved rows; add the new threads to the report as a new table |
+| The repo has stricter review rules (notes **Review**) | Follow the stricter rule |

@@ -7,7 +7,14 @@ description: Report where a pull request stands and what blocks merge. Use when 
 
 Read-only snapshot of one pull request. Resolve the PR from the argument (number or URL), else the current branch (`gh pr view --json number`).
 
-If `~/.agents/skills/local/repos/<repo-folder-name>.md` exists, read it for that repository's merge rules (required labels, approvals, CI conventions).
+First, before any other command, run the repo-notes check:
+
+```bash
+N=~/.agents/skills/local/repos/$(basename -s .git "$(git remote get-url origin 2>/dev/null)" 2>/dev/null).md
+[ -f "$N" ] && echo "READ $N" || echo "no repo notes"
+```
+
+If it prints `READ`, read that file in full now and use its **PR** and **Review** sections (merge rules, CI labels, blocking bots) when writing the verdict.
 
 ## Gather
 

@@ -1,45 +1,38 @@
 ---
 name: ticket-plan
-description: Turn a ticket into a written implementation plan, then stop. Use when the user attaches or names a ticket (issue id or URL) and asks to look into it, triage it, scope it or plan it. Read-only; never writes code, branches or tracker updates.
+description: "Use when the user names or attaches a ticket (id, URL or pasted text) and asks to look into it, scope it or plan it: research the code and its conventions, ask every open question, and write a fixed-format plan for approval. Read-only; never writes code, branches or tracker updates."
 ---
 
-# Ticket plan
+# Ticket Plan
 
-Goal: one plan file the user can approve, edit or reject. Stop after writing it.
+Turn one ticket into one approved plan. The plan is the contract `implement-plan` executes: written for a person, it names every file that will change and why, cites the source of every convention it follows, and leaves nothing open.
 
-## 0. Repo notes
+## Act
 
-If `~/.agents/skills/local/repos/<repo-folder-name>.md` exists for the current git repository, read it first. It names the tracker, area paths, test harnesses and conventions to use below.
+Usage: `/ticket-plan <TICKET-ID | URL | pasted text>`.
 
-## 1. Understand (read-only)
+Read `references/workflow.md` in full, then follow its steps in order. Write the plan from `references/plan-template.md`, never from memory.
 
-1. Read the ticket, its comments, linked tickets and attachments with the tracker's connector, skill or CLI. Never change the ticket.
-2. Restate it in one line: expected behavior, actual behavior, who hits it.
-3. Find the owning code: search for the error text, command, setting or UI string; follow the call path to where the behavior is decided. Record `file:line` for each hop.
-4. Check whether it is already handled: `git log --oneline -S '<key symbol>' -- <path>`, open pull requests touching those files (`gh pr list --search '<term>'`), and duplicate tickets.
-5. If something can't be confirmed from code, say so; don't guess.
+## Rules
 
-## 2. Write the plan
+1. **Never edit repo files, create branches, or write to the tracker.** Running existing commands, tests and the app to observe behavior is allowed.
+2. **Never cite a path, symbol, line, command or convention you have not read in this session.** `rg` it first.
+3. **Every convention the plan follows names its source**: a doc path and heading, an `AGENTS.md` line, or a sibling implementation at `file:line`. "Common practice" is not a source.
+4. **Every file expected to change is listed** with what changes and why. A file the build later needs that the plan didn't list is a plan failure.
+5. **Ask during planning, never in the plan.** Unresolved choices are asked one at a time and answered before the plan is written. The plan has no "Open questions" section; a plan with an unknown in it is not ready.
+6. **No hedging in Root cause or Changes.** "Likely", "probably", "should", "might", "I think" mean the research is unfinished: keep reading, or ask.
+7. **Every Testing row says what it proves and why it fails today.** A test that cannot fail is not a row.
+8. **Plain language.** A teammate who hasn't read the code can follow the Summary and Changes. Define a term the first time or drop it.
+9. **Stop after delivering.** Approval is the user's explicit "go" or "approved"; nothing else counts.
 
-Location: `plans/<ticket-id>.md` in the workstream's shared folder when there is one, otherwise `~/plans/<ticket-id>.md`. Use this shape and keep it short:
+## Failure map
 
-```markdown
-# <ticket-id>: <title>
-Ticket: <url> · Repo: <name> @ <base-commit>
-
-## Summary          expected vs actual, in two or three lines
-## Where            file:line for each hop, and why that is the right place to fix
-## Reproduce        test layer, the failing test or script to add, the command, what it shows today
-## Fix              smallest change, reusing existing paths and helpers; what it does NOT change
-## Risks            callers, compatibility, migrations, other clients
-## Validate         scoped commands and the manual check, if any
-## Open questions   decisions only the user can make
-```
-
-Prefer a fix in the shared layer that owns the behavior over a patch at one call site. Size the fix: say when it looks bigger than the ticket suggests.
-
-## 3. Notify and stop
-
-- Tell the user the plan's path and give a three-line summary: cause, fix, open questions.
-- In a workstream, also point the human at the file (attention request or a message to the orchestrator).
-- Do not create branches, edit code, or comment on the ticket. Wait for "go".
+| Symptom | Action |
+|---|---|
+| Already fixed, or a PR is open for it | Stop at step 3; report the commit or PR instead of a plan |
+| Ticket has no acceptance criteria | Derive them from ticket and code; confirm them as question 1 (step 5) |
+| Two credible fixes | Ask which (step 5) with your recommendation and each one's cost; never pick silently |
+| Can't name the root cause's file and symbol | Not done: narrow further (step 4), or turn the gap into a question |
+| `implement-plan` reports the test passes before the fix | The cause was wrong: redo steps 3–7 and get a fresh approval |
+| You needed a repo fact the notes don't have | Use it, and list it under "Repo notes to add" when delivering |
+| A rule in the plan came from habit, not a source | Find its source or drop it |
