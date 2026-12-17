@@ -15,6 +15,7 @@ This is a personal agent-configuration repository, published **publicly** on Git
 - Point to skills that already exist elsewhere instead of copying them.
 - Don't reuse the name of a skill a work repository already provides; project skills win and yours would be hidden there.
 - Log misfires in `notes/papercuts.md`; fix with the smallest edit that changes what the agent does.
+- Run the `audit-skill` skill on every new or changed skill before committing it. Apply the edits the owner approves, then put the result in the commit message body as one line per skill, copied from the audit's `Commit line:` (for example `Audit: pr-status Ship (all pass)`).
 
 ## Wiring
 

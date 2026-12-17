@@ -10,6 +10,7 @@ One folder per skill: `skills/<name>/SKILL.md`, with `name` and `description` fr
 | `diff-audit` | check a branch's diff for scope, size and test quality before a PR | no |
 | `pr-status` | see where a PR stands and what blocks merge | no |
 | `review-threads` | triage every review comment into one table; on your go, fix, push and reply | only after your go |
+| `audit-skill` | check a new or changed skill against the closest existing skills and a fixed rubric before committing it | no |
 
 ## Repo notes
 
